@@ -1,1 +1,96 @@
 
+🚀 Day 2/30: Python Keywords & Identifiers (Beyond the Basics)
+
+
+
+Most beginners learn the basic rules of naming variables and move on. But in Machine Learning codebases, subtle naming details save hours of debugging—and come up in technical interviews.
+
+
+
+📌 What are they?
+
+• Keywords: Reserved words that define Python's grammar (35 hard keywords + 4 soft keywords like match & case).
+
+• Identifiers: Custom names you give to variables, functions, and classes.
+
+
+
+💡 Why do they matter in ML?
+
+Clear identifiers make complex data pipelines readable, while knowing Python's naming conventions prevents accidental bugs when working with libraries like NumPy and Scikit-Learn.
+
+
+
+🧩 Syntax & PEP 8 Rules
+
+• Must follow: Letters, digits, and _ only. Cannot start with a digit or match a hard keyword.
+
+• snake_case -> variables & functions (learning_rate = 0.01)
+
+• PascalCase -> classes (class NeuralNetwork:)
+
+• UPPER_SNAKE_CASE -> constants (RANDOM_SEED = 42)
+
+• trailing_ -> avoids keyword clashes (class_ = "Positive" — standard in Scikit-Learn attributes like coef_ and classes_)
+
+
+
+💻 Practical Example
+
+
+
+import keyword
+
+
+
+candidates = ["learning_rate", "2nd_layer", "class", "class_"]
+
+
+
+for name in candidates:
+
+    # Subtle trap: .isidentifier() alone returns True for "class"!
+
+    is_valid = name.isidentifier() and not keyword.iskeyword(name)
+
+    print(f"{name:<15} -> Usable variable? {is_valid}")
+
+
+
+✅ Expected Output
+
+
+
+learning_rate   -> Usable variable? True
+
+2nd_layer       -> Usable variable? False
+
+class           -> Usable variable? False
+
+class_          -> Usable variable? True
+
+
+
+⚠️ Common ML Mistake (Shadowing Built-ins)
+
+Writing sum = sum(data) or list = [1, 2, 3] won't throw an immediate error because sum and list are built-in functions, not keywords. Instead, you silently overwrite them—causing a TypeError later when you try to use them normally.
+
+
+
+🎯 Interview Question
+
+Why does "class".isidentifier() return True even though class cannot be used as a variable name?
+
+👉 Because .isidentifier() only checks character syntax rules (letters, digits, underscores). You must also check not keyword.iskeyword() to confirm it isn't reserved.
+
+
+
+📝 Your turn: What is the most confusing variable name you've ever seen in a codebase? Drop it below! 👇
+
+
+
+Full deep-dive notes & code on my GitHub (link in comments).
+
+
+
+#Python #MachineLearning #30DaysOfCode #LearningInPublic #DataScience #Programming
