@@ -1,1 +1,251 @@
+# Day 3/30: Python Data Types — Deep Dive for Machine Learning
 
+
+
+## 1. What is a Data Type?
+
+Python is a **dynamically typed**, **strongly typed** object-oriented language:
+
+- **Dynamically typed:** You don't declare variable types explicitly (`x = 10`). Python determines the type at runtime.
+
+- **Strongly typed:** Python will not implicitly convert incompatible types during operations (e.g., `"Age: " + 25` raises a `TypeError` instead of silently converting `25` to a string).
+
+
+
+### Core Built-in Data Types
+
+1. **Numeric Types:**
+
+   - `int`: Arbitrary-precision integers (e.g., `epochs = 100`).
+
+   - `float`: Double-precision 64-bit floating-point numbers (e.g., `learning_rate = 0.001`).
+
+   - `complex`: Real + imaginary numbers (e.g., `3 + 4j`, used in signal processing & Fourier transforms).
+
+2. **Boolean Type (`bool`):**
+
+   - `True` and `False`. Internally, `bool` inherits from `int`, where `True == 1` and `False == 0`. That's why `sum([True, False, True])` equals `2`!
+
+3. **Text Type (`str`):**
+
+   - Immutable sequence of Unicode characters (e.g., `"RandomForest"`).
+
+4. **Sequence & Collection Types:**
+
+   - `list`: Ordered, mutable collection (`[1, 2, 3]`).
+
+   - `tuple`: Ordered, immutable collection (`(224, 224, 3)` — commonly used for image tensor shapes).
+
+   - `set`: Unordered, mutable collection of unique elements (`{"cat", "dog"}`).
+
+   - `dict`: Key-value mapping (`{"lr": 0.01, "batch_size": 32}`).
+
+5. **None Type (`NoneType`):**
+
+   - `None` represents the absence of a value (often used as a default parameter in ML APIs).
+
+
+
+---
+
+
+
+## 2. Why Do Data Types Matter in Machine Learning?
+
+- **Memory Optimization:** Standard Python `int` and `float` objects carry heavy memory overhead (~28 bytes per integer). Understanding types prepares you for NumPy/Pandas `dtype` optimization (`int8`, `float32`), which cuts dataset RAM usage by up to 75%.
+
+- **Feature Engineering:** Datasets mix numerical (`int`/`float`) and categorical (`str`) columns. Identifying types programmatically allows automated preprocessing pipelines (e.g., applying `StandardScaler` to floats and `OneHotEncoder` to strings).
+
+- **Preventing Silent Bugs:** Accidentally treating numerical IDs (like ZIP codes) as `int` instead of `str` causes models to treat them as continuous math values rather than categories.
+
+
+
+---
+
+
+
+## 3. Syntax & Type Checking
+
+
+
+```python
+
+# Check exact type
+
+type(value)
+
+
+
+# Check type safely (recommended in production code)
+
+isinstance(value, (int, float))
+
+
+
+# Explicit Type Casting (Conversion)
+
+int("42")       # -> 42
+
+float("0.95")   # -> 0.95
+
+str(100)        # -> "100"
+
+bool(0)         # -> False (0, "", [], {}, None are Falsy; everything else is Truthy)
+
+```
+
+
+
+---
+
+
+
+## 4. Expanded Practical Example (ML Feature Inspector)
+
+
+
+```python
+
+# Simulating a single raw data record before ML preprocessing
+
+raw_sample = {
+
+    "user_id": 1042,
+
+    "age": 29,
+
+    "income": 75000.50,
+
+    "city": "Bengaluru",
+
+    "is_active": True,
+
+    "embedding_shape": (1, 128),
+
+    "tags": ["premium", "tech"]
+
+}
+
+
+
+print("--- ML Feature Type Audit ---")
+
+for feature, value in raw_sample.items():
+
+    dtype = type(value).__name__
+
+    # Note: Check bool BEFORE (int, float) because bool is a subclass of int!
+
+    if isinstance(value, bool):
+
+        role = "Binary Flag"
+
+    elif isinstance(value, (int, float)):
+
+        role = "Numerical Feature"
+
+    elif isinstance(value, str):
+
+        role = "Categorical Feature"
+
+    else:
+
+        role = "Metadata / Tensor Shape"
+
+    
+
+    print(f"{feature:<16} | Type: {dtype:<8} | ML Role: {role}")
+
+
+
+# Demonstrating Mutability vs Immutability using memory IDs
+
+scores_list = [0.81, 0.84]
+
+print("\nList ID before append:", id(scores_list))
+
+scores_list.append(0.89)
+
+print("List ID after append: ", id(scores_list), "(Same object in memory -> Mutable)")
+
+
+
+lr_float = 0.01
+
+print("\nFloat ID before change:", id(lr_float))
+
+lr_float = 0.001
+
+print("Float ID after change: ", id(lr_float), "(New object in memory -> Immutable)")
+
+```
+
+
+
+---
+
+
+
+## 5. Expected Output
+
+
+
+```text
+
+--- ML Feature Type Audit ---
+
+user_id          | Type: int      | ML Role: Numerical Feature
+
+age              | Type: int      | ML Role: Numerical Feature
+
+income           | Type: float    | ML Role: Numerical Feature
+
+city             | Type: str      | ML Role: Categorical Feature
+
+is_active        | Type: bool     | ML Role: Binary Flag
+
+embedding_shape  | Type: tuple    | ML Role: Metadata / Tensor Shape
+
+tags             | Type: list     | ML Role: Metadata / Tensor Shape
+
+
+
+List ID before append: 140234892104128
+
+List ID after append:  140234892104128 (Same object in memory -> Mutable)
+
+
+
+Float ID before change: 140234891845232
+
+Float ID after change:  140234891845520 (New object in memory -> Immutable)
+
+```
+
+
+
+---
+
+
+
+## 6. Interview Questions & Answers
+
+
+
+**Q1: What is the difference between mutable and immutable types in Python?**
+
+- **Answer:** Mutable objects (`list`, `dict`, `set`) can have their contents altered in place after creation without changing their memory address (`id()`). Immutable objects (`int`, `float`, `str`, `tuple`, `bool`)
+cannot be altered; any operation that appears to modify them actually allocates a new object in memory.
+
+
+
+**Q2: Why does `isinstance(True, int)` return `True`, whereas `type(True) is int` returns `False`?**
+
+- **Answer:** In Python, `bool` is implemented as a subclass of `int` (`True` is `1`, `False` is `0`). `type()` checks for an exact class match, whereas `isinstance()` accounts for class inheritance.
+
+
+
+**Q3: Why does `0.1 + 0.2 == 0.3` evaluate to `False` in Python?**
+
+- **Answer:** Python `float` uses IEEE 754 double-precision binary floating-point arithmetic. Numbers like `0.1` and `0.2` cannot be represented cleanly in base-2 binary,
+resulting in `0.30000000000000004`. In ML testing, always use `math.isclose()` or `numpy.isclose()` instead of `==`.
