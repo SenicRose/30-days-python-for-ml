@@ -1,0 +1,217 @@
+# Day 6/30: Python Conditional Statements — Deep Dive for Machine Learning
+
+
+
+## 1. What are Conditional Statements?
+
+Conditional statements (`if`, `elif`, `else`) control the decision-making flow of a program by evaluating expressions into Boolean states (`True` or `False`).
+
+- Python evaluates conditions sequentially from top to bottom.
+
+- As soon as **one** `if` or `elif` condition evaluates to `True`, its indented block executes and the **entire remaining chain is skipped** (mutually exclusive execution).
+
+- Indentation (4 spaces per PEP 8) defines code block boundaries rather than curly braces `{}`.
+
+
+
+---
+
+
+
+## 2. Why Do Conditional Statements Matter in Machine Learning?
+
+1. **Probability Thresholding & Business Logic:** Classifiers output continuous probabilities (`predict_proba()`). Real-world ML systems use multi-tier thresholds 
+(`if >= 0.85` auto-block, `elif >= 0.40` manual review, `else` approve) rather than a naive `0.5` cutoff.
+
+2. **Hardware & Environment Routing:** Automatically selecting hardware accelerators (`device = "cuda" if torch.cuda.is_available() else "cpu"`).
+
+3. **Data Quality Guardrails:** Halting training pipelines early if feature drift, `NaN` spikes, or empty batches appear.
+
+4. **Structural Pattern Matching (`match-case`, Python 3.10+):** Cleanly routing model architectures (`case "xgboost":`, `case "random_forest":`) without long `elif` ladders.
+
+
+
+---
+
+
+
+## 3. Syntax & Advanced Conditional Patterns
+
+
+
+### Standard `if-elif-else`
+
+```python
+
+if condition_1:
+
+    pass
+
+elif condition_2:
+
+    pass
+
+else:
+
+    pass
+
+```
+
+
+
+### Ternary Conditional Expression
+
+```python
+
+# Syntax: value_if_true if condition else value_if_false
+
+status = "Pass" if val_accuracy >= 0.80 else "Fail"
+
+```
+
+
+
+### Chained Comparisons (Pythonic Range Checks)
+
+```python
+
+# Instead of: if learning_rate > 0 and learning_rate <= 0.1:
+
+if 0 < learning_rate <= 0.1:
+
+    print("Valid learning rate range")
+
+```
+
+
+
+### Truthy & Falsy Values in Python
+
+Python treats the following values as **Falsy** (`bool(x) == False`):
+
+- `False`, `None`
+
+- Numeric zero: `0`, `0.0`, `0j`
+
+- Empty sequences/collections: `""`, `[]`, `()`, `{}`, `set()`
+
+Everything else evaluates to **Truthy** (`True`).
+
+
+
+---
+
+
+
+## 4. Expanded Practical Example (ML Model Router & Risk Engine)
+
+
+
+```python
+
+def evaluate_prediction(prob, is_vip=False, feature_count=10):
+
+    # 1. Guardrail check using Falsy / comparison logic
+
+    if feature_count == 0 or not (0.0 <= prob <= 1.0):
+
+        return "ERROR: Invalid inference inputs"
+
+
+
+    # 2. Ternary operator for standard binary classification
+
+    raw_class = 1 if prob >= 0.5 else 0
+
+
+
+    # 3. Multi-tier business logic with short-circuit evaluation
+
+    if prob >= 0.85 and not is_vip:
+
+        decision = "HIGH RISK -> Block & Alert"
+
+    elif prob >= 0.70 or (prob >= 0.55 and not is_vip):
+
+        decision = "MEDIUM RISK -> Step-Up Verification"
+
+    else:
+
+        decision = "LOW RISK -> Approve"
+
+
+
+    return f"Prob: {prob:.2f} | Binary Class: {raw_class} | Decision: {decision}"
+
+
+
+
+
+# Testing multiple edge cases
+
+print(evaluate_prediction(0.91, is_vip=False))
+
+print(evaluate_prediction(0.91, is_vip=True))
+
+print(evaluate_prediction(0.32, is_vip=False))
+
+print(evaluate_prediction(1.25, is_vip=False))
+
+```
+
+
+
+---
+
+
+
+## 5. Expected Output
+
+
+
+```text
+
+Prob: 0.91 | Binary Class: 1 | Decision: HIGH RISK -> Block & Alert
+
+Prob: 0.91 | Binary Class: 1 | Decision: MEDIUM RISK -> Step-Up Verification
+
+Prob: 0.32 | Binary Class: 0 | Decision: LOW RISK -> Approve
+
+ERROR: Invalid inference inputs
+
+```
+
+
+
+---
+
+
+
+## 6. Interview Questions & Answers
+
+
+
+**Q1: What is Python's ternary operator, and when should you avoid using it?**
+
+- **Answer:** Python's ternary operator is `a if condition else b`. It is ideal for simple variable assignments. However,
+you should avoid nesting multiple ternary expressions inside one another (e.g., `a if c1 else b if c2 else d`), as it severely hurts code readability compared to 
+a standard `if-elif-else` block.
+
+
+
+**Q2: What is short-circuit evaluation in Python logical operators (`and`, `or`)?**
+
+- **Answer:** Python evaluates boolean expressions lazily from left to right and stops as soon as the outcome is determined:
+
+  - In `expr1 and expr2`, if `expr1` is Falsy, `expr2` is never evaluated (useful for safe guards like `if data is not None and len(data) > 0:`).
+
+  - In `expr1 or expr2`, if `expr1` is Truthy, `expr2` is skipped.
+
+  - Note: `and` and `or` actually return one of the evaluated operands, not strictly `True` or `False` (e.g., `None or "default_model"` returns `"default_model"`).
+
+
+
+**Q3: Why does `if my_list:` work in Python, whereas `if my_numpy_array:` raises a `ValueError`?**
+
+- **Answer:** Built-in Python lists define `__len__()`, returning `False` when empty and `True` when non-empty. NumPy arrays and Pandas DataFrames contain multiple element
+booleans, so Python refuses to guess whether truthiness means `.any()` or `.all()`, raising `ValueError: The truth value of an array with more than one element is ambiguous`.
