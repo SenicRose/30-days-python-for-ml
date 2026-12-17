@@ -1,0 +1,141 @@
+# Day 8/30: Python Loop Control Statements — Simple Guide for Machine Learning
+
+
+
+## 1. What are `break`, `continue`, and `pass`?
+
+Normally, a loop runs from start to finish without stopping. Loop control statements let you step in and change that flow:
+
+
+
+- **`break` (Stop):** Immediately exits the loop completely.
+
+- **`continue` (Skip):** Skips the remaining lines in the *current* round and jumps straight to the next round.
+
+- **`pass` (Placeholder):** Does literally nothing. It is used when Python expects a code block, but you haven't written the code yet.
+
+
+
+---
+
+
+
+## 2. Why Do We Use Them in Machine Learning?
+
+1. **Early Stopping (`break`):** Training a model for 100 epochs wastes time if it already reaches good accuracy (or starts getting worse) at epoch 12. `break` stops
+the loop early.
+
+2. **Skipping Bad Records (`continue`):** Real-world datasets often have missing (`None`) or corrupted rows. `continue` lets you skip them cleanly without crashing.
+
+3. **Drafting Pipelines (`pass`):** When designing a preprocessing pipeline, `pass` lets you outline empty `if` blocks or functions without triggering a `SyntaxError`.
+
+
+
+---
+
+
+
+## 3. Simple Syntax
+
+
+
+```python
+
+for n in range(1, 8):
+
+    if n == 3:
+
+        continue   # skips printing 3
+
+    if n == 6:
+
+        break      # stops the loop before printing 6
+
+    print(n)
+
+```
+
+**Output:** `1`, `2`, `4`, `5`
+
+
+
+---
+
+
+
+## 4. Bonus Feature: `for-else` in Python
+
+A loop can have an `else` block. It runs **ONLY** if the loop completed every round normally **without** hitting a `break` statement.
+
+
+
+```python
+
+val_losses = [0.60, 0.45, 0.35]
+
+
+
+for loss in val_losses:
+
+    if loss < 0.20:
+
+        print("Target loss reached early!")
+
+        break
+
+else:
+
+    print("Loop finished all epochs without reaching target loss.")
+
+```
+
+**Output:**
+
+```text
+
+Loop finished all epochs without reaching target loss.
+
+```
+
+
+
+---
+
+
+
+## 5. Common Mistake to Avoid
+
+**Infinite loop with `continue` in a `while` loop:**
+
+```python
+
+# BAD: If i == 3, continue jumps back to 'while' BEFORE 'i += 1' runs!
+
+i = 0
+
+while i < 5:
+
+    if i == 3:
+
+        continue
+
+    print(i)
+
+    i += 1
+
+```
+
+**Fix:** Always update your counter (`i += 1`) *before* calling `continue`.
+
+
+
+---
+
+
+
+## 6. Interview Question & Answer
+
+**Q: What is the difference between `pass` and `continue`?**
+
+- **A:** `pass` is a null statement—it does nothing, and Python continues executing the lines immediately below it in the same loop round.
+`continue` stops the current round immediately and jumps back to the top of the loop for the next round.
