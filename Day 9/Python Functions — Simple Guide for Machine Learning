@@ -1,0 +1,173 @@
+# Day 9/30: Python Functions — Simple Guide for Machine Learning
+
+
+
+## 1. What is a Function?
+
+A function is a reusable, named block of code that performs one specific job.
+
+- You define it once using `def`.
+
+- You run it whenever you need it by calling `function_name()`.
+
+
+
+---
+
+
+
+## 2. Why Do We Use Functions in Machine Learning?
+
+1. **No Copy-Pasting (DRY - Don't Repeat Yourself):** Write a data-cleaning or scaling formula once, and run it on both your training and test datasets.
+
+2. **Cleaner Pipelines:** Breaking a big ML project into small functions (`load_data()`, `clean_data()`, `train_model()`, `evaluate()`) makes debugging much easier.
+
+3. **Easy Reuse:** Functions can be saved in separate `.py` files and imported into any notebook.
+
+
+
+---
+
+
+
+## 3. Simple Syntax
+
+
+
+```python
+
+def function_name(parameter1, parameter2):
+
+    """Docstring: explains what this function does."""
+
+    result = parameter1 + parameter2
+
+    return result
+
+```
+
+
+
+### `print()` vs `return`
+
+- **`print()`** only displays text on the screen. The caller receives `None`.
+
+- **`return`** sends the actual value back to your program so you can save it in a variable or use it in more math.
+
+
+
+---
+
+
+
+## 4. Simple Practical Examples
+
+
+
+```python
+
+# Example 1: Greeting function
+
+def greet(name):
+
+    return f"Hello, {name}!"
+
+
+
+print(greet("Priya"))
+
+print(greet("Arjun"))
+
+
+
+# Example 2: ML Min-Max Scaling function (puts numbers between 0 and 1)
+
+def min_max_scale(value, min_val, max_val):
+
+    """Scales a feature value to a 0-1 range."""
+
+    return (value - min_val) / (max_val - min_val)
+
+
+
+scaled_age = min_max_scale(35, 20, 70)
+
+print(f"Scaled Age: {scaled_age:.2f}")
+
+```
+
+
+
+**Expected Output:**
+
+```text
+
+Hello, Priya!
+
+Hello, Arjun!
+
+Scaled Age: 0.30
+
+```
+
+
+
+---
+
+
+
+## 5. Key Points to Remember
+
+- **Local vs Global Scope:** Variables created *inside* a function are **local**—you cannot access them outside the function.
+
+- **Docstrings:** A short string inside `"""..."""` right below `def` documents the function. You can view it with `help(function_name)`.
+
+- **First-Class Citizens:** In Python, functions can be stored in variables, put in lists, or passed as arguments into other functions.
+
+
+
+---
+
+
+
+## 6. Common Mistake to Avoid
+
+**Using `print()` instead of `return`:**
+
+```python
+
+# BAD: Only prints the answer, does not return it
+
+def add_bad(a, b):
+
+    print(a + b)
+
+
+
+result = add_bad(5, 3)  # Prints 8, but result is None!
+
+
+
+# GOOD: Returns the answer so you can reuse it
+
+def add_good(a, b):
+
+    return a + b
+
+
+
+result = add_good(5, 3)  # result is 8!
+
+```
+
+
+
+---
+
+
+
+## 7. Interview Question & Answer
+
+**Q: What does a Python function return if it has no `return` statement?**
+
+- **A:** It automatically returns `None`.
