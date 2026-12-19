@@ -1,0 +1,189 @@
+
+
+# Day 10/30: Python Function Arguments & Return — Simple Guide for Machine Learning
+
+
+
+## 1. What are Arguments and `return`?
+
+- **Parameters vs. Arguments:** *Parameters* are the variable names listed inside the function definition (`def greet(name):`). *Arguments* are the actual values you pass
+when calling the function (`greet("Asha")`).
+
+- **`return`:** Exits the function and sends back one or more computed objects to the caller.
+
+
+
+---
+
+
+
+## 2. Why Do We Use Them in Machine Learning?
+
+1. **Sensible Defaults (`lr=0.01`):** Just like `RandomForestClassifier(n_estimators=100)` in Scikit-Learn, default arguments let beginners run models immediately while 
+giving experts full control.
+
+2. **Flexible Pipelines (`**kwargs`):** Wrapper functions can accept custom model hyperparameters without needing to list every possible setting upfront.
+
+3. **Returning Multiple Metrics:** One `evaluate_model()` function can return `(accuracy, precision, recall)` in a single line.
+
+
+
+---
+
+
+
+## 3. Types of Function Arguments (In Order!)
+
+Python requires parameters to follow this strict order in a function definition:
+
+1. **Positional arguments:** `a, b` (matched by position/order)
+
+2. **Default arguments:** `lr=0.01` (used if caller doesn't pass a value)
+
+3. **`*args`:** Collects any extra positional values into a **tuple**
+
+4. **`**kwargs`:** Collects any extra keyword (`key=value`) arguments into a **dictionary**
+
+
+
+```python
+
+def f(a, b=2, *args, **kwargs):
+
+    return a, b, args, kwargs
+
+```
+
+
+
+---
+
+
+
+## 4. Simple Practical Examples
+
+
+
+```python
+
+# 1. Default & Keyword Arguments
+
+def power(base, exp=2):
+
+    return base ** exp
+
+
+
+print(power(5))          # Uses default exp=2 -> 25
+
+print(power(2, exp=5))   # Overrides exp=5    -> 32
+
+
+
+# 2. *args (Variable number of positional inputs)
+
+def average_score(*scores):
+
+    return sum(scores) / len(scores)
+
+
+
+print("Avg Score:", average_score(0.80, 0.85, 0.90))
+
+
+
+# 3. Returning multiple values (Tuple Unpacking)
+
+def get_min_max(numbers):
+
+    return min(numbers), max(numbers)
+
+
+
+low, high = get_min_max([12, 45, 7, 89])
+
+print(f"Min: {low}, Max: {high}")
+
+```
+
+
+
+**Expected Output:**
+
+```text
+
+25
+
+32
+
+Avg Score: 0.85
+
+Min: 7, Max: 89
+
+```
+
+
+
+---
+
+
+
+## 5. Common Mistake to Avoid (The Mutable Default Trap)
+
+**Why `def add_item(item, box=[]):` is dangerous:**
+
+Default parameter values are evaluated **only once** when Python first reads the `def` line—not each time you call the function!
+
+
+
+```python
+
+# BAD: The same list is shared across every call!
+
+def bad_log(metric, history=[]):
+
+    history.append(metric)
+
+    return history
+
+
+
+print(bad_log(0.80))  # [0.8]
+
+print(bad_log(0.85))  # [0.8, 0.85] -> Unexpectedly kept old data!
+
+
+
+# GOOD: Use None as the default and create a fresh list inside
+
+def good_log(metric, history=None):
+
+    if history is None:
+
+        history = []
+
+    history.append(metric)
+
+    return history
+
+
+
+print(good_log(0.80))  # [0.8]
+
+print(good_log(0.85))  # [0.85] -> Clean!
+
+```
+
+
+
+---
+
+
+
+## 6. Interview Question & Answer
+
+**Q: What are `*args` and `**kwargs`, and what data types do they create inside a function?**
+
+- **A:** `*args` allows a function to accept any number of extra positional arguments and stores them inside a **tuple**. `**kwargs` allows a function to accept any 
+number of extra keyword (`name=value`) arguments and stores them inside a **dictionary**. (Note: The names `args` and `kwargs` are conventions; the `*` and `**` symbols
+do the actual work.)
